@@ -14,12 +14,13 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v7
-      - name: Unzip
+      - name: Make redirect pages
         run: |
-          unzip -q bakir-apps-website.zip -d site
-          if [ -d site/apps ]; then mv site/apps _site; else mv site _site; fi
-          test -f _site/index.html
+          new=https://bakirsappsworld.github.io/
+          for p in "" deshfeed/ deshfeed/privacy/ video-player/ ludo-rush/ space/; do
+            mkdir -p "_site/$p"
+            echo "<!DOCTYPE html><meta charset=utf-8><meta http-equiv=refresh content=\"0;url=$new$p\"><link rel=canonical href=\"$new$p\"><a href=\"$new$p\">$new$p</a>" > "_site/${p}index.html"
+          done
       - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
